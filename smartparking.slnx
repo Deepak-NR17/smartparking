@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="smartparking.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>

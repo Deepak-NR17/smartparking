@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartPark – Smart Parking Allocation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">P</span>
+        <div>
+          <h1>SmartPark</h1>
+          <p class="subtitle">Smart Parking Allocation &amp; Management</p>
+        </div>
+      </div>
+      <div id="userBar" class="user-bar hidden">
+        <span id="userLabel"></span>
+        <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Authentication Section -->
+    <section id="authSection" class="card auth-card">
+      <div class="tab-row">
+        <button class="tab-btn active" data-auth-tab="login">Login</button>
+        <button class="tab-btn" data-auth-tab="register">Register</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>
+          Email
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </label>
+        <label>
+          Password
+          <input type="password" id="loginPassword" placeholder="Enter password" required />
+        </label>
+        <button type="submit" class="btn btn-primary">Login</button>
+        <p class="hint">Demo Admin: <code>admin@smartpark.com</code> / <code>Admin@123</code></p>
+      </form>
+
+      <form id="registerForm" class="form hidden">
+        <label>
+          Full Name
+          <input type="text" id="regName" placeholder="Deepak Kumar" required />
+        </label>
+        <label>
+          Email
+          <input type="email" id="regEmail" placeholder="deepak@example.com" required />
+        </label>
+        <label>
+          Phone (Optional)
+          <input type="text" id="regPhone" placeholder="9876543210" />
+        </label>
+        <label>
+          Password (min 6 chars)
+          <input type="password" id="regPassword" minlength="6" placeholder="Create password" required />
+        </label>
+        <button type="submit" class="btn btn-primary">Create Account</button>
+      </form>
+    </section>
+
+    <!-- Main Dashboard Section -->
+    <section id="appSection" class="hidden">
+      <div class="nav-tabs">
+        <button class="nav-btn active" data-view="slots">Parking Slots</button>
+        <button class="nav-btn" data-view="book">Book Parking</button>
+        <button class="nav-btn" data-view="history">My Bookings</button>
+        <button id="adminTabBtn" class="nav-btn hidden" data-view="admin">Admin Dashboard</button>
+      </div>
+
+      <!-- Slots View -->
+      <div id="view-slots" class="view card">
+        <div class="section-header">
+          <h2>Live Parking Slots</h2>
+          <div class="filters">
+            <select id="filterType">
+              <option value="">All Vehicles</option>
+              <option value="CAR">CAR</option>
+              <option value="BIKE">BIKE</option>
+            </select>
+            <select id="filterStatus">
+              <option value="">All Status</option>
+              <option value="available">Available</option>
+              <option value="occupied">Occupied</option>
+            </select>
+            <button id="refreshSlotsBtn" class="btn btn-outline btn-sm">Refresh</button>
+          </div>
+        </div>
+        <div id="slotSummary" class="stats-grid"></div>
+        <div id="slotsGrid" class="slots-grid"></div>
+      </div>
+
+      <!-- Book Parking View -->
+      <div id="view-book" class="view card hidden">
+        <h2>Smart Auto-Allocation Booking</h2>
+        <p class="muted">Choose your vehicle type and time. SmartPark automatically assigns the next compatible available slot and prevents double booking.</p>
+        <form id="bookingForm" class="form form-grid">
+          <label>
+            Vehicle Type
+            <select id="bookVehicleType" required>
+              <option value="CAR">CAR</option>
+              <option value="BIKE">BIKE</option>
+            </select>
+          </label>
+          <label>
+            Vehicle Number
+            <input type="text" id="bookVehicleNumber" placeholder="TN01AB1234" required />
+          </label>
+          <label>
+            Start Time
+            <input type="datetime-local" id="bookStartTime" required />
+          </label>
+          <label>
+            End Time
+            <input type="datetime-local" id="bookEndTime" required />
+          </label>
+          <div class="full-span">
+            <button type="submit" class="btn btn-primary">Auto-Allocate &amp; Book Slot</button>
+          </div>
+        </form>
+        <div id="bookingResult" class="result-box hidden"></div>
+      </div>
+
+      <!-- My Bookings View -->
+      <div id="view-history" class="view card hidden">
+        <div class="section-header">
+          <h2>My Booking History</h2>
+          <button id="refreshHistoryBtn" class="btn btn-outline btn-sm">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Slot</th>
+                <th>Vehicle</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Hours</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="myBookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Dashboard View -->
+      <div id="view-admin" class="view hidden">
+        <div class="card">
+          <div class="section-header">
+            <h2>Admin Overview</h2>
+            <button id="refreshAdminBtn" class="btn btn-outline btn-sm">Refresh</button>
+          </div>
+          <div id="adminStatsGrid" class="stats-grid"></div>
+        </div>
+
+        <div class="card">
+          <h3>Add New Parking Slot</h3>
+          <form id="addSlotForm" class="form form-grid">
+            <label>
+              Slot Number
+              <input type="text" id="slotNumber" placeholder="C-104" required />
+            </label>
+            <label>
+              Vehicle Type
+              <select id="slotVehicleType" required>
+                <option value="CAR">CAR</option>
+                <option value="BIKE">BIKE</option>
+              </select>
+            </label>
+            <label>
+              Floor
+              <input type="text" id="slotFloor" value="Ground" required />
+            </label>
+            <label>
+              Zone
+              <input type="text" id="slotZone" value="A" required />
+            </label>
+            <label>
+              Hourly Rate (₹)
+              <input type="number" id="slotRate" min="1" value="50" required />
+            </label>
+            <div class="align-end">
+              <button type="submit" class="btn btn-primary">Add Slot</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Registered Users</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>All Reservations</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>User</th>
+                  <th>Slot</th>
+                  <th>Vehicle</th>
+                  <th>Hours</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminBookingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
